@@ -11,10 +11,10 @@ public final class FintrackUtils {
         if (raw == null || raw.equals("-") || raw.isBlank()) return BigDecimal.ZERO;
 
         return new BigDecimal(
-                raw.replace("R$", "")
-                        .replace(".", "")
-                        .replace(",", ".")
-                        .trim()
+                raw.contains(",") ?
+                        raw.replace("R$", "").replace(",", ".").trim()
+                        : raw
+
         );
     }
 

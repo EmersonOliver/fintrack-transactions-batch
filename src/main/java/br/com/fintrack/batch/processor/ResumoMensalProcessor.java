@@ -31,6 +31,7 @@ public class ResumoMensalProcessor implements ItemProcessor<ResumoMensalDTO, Res
     private final WalletRepository walletRepository;
 
     private final Map<UUID, ResumoMensalModel> acumulado = new HashMap<>();
+    private BigDecimal saldo = BigDecimal.ZERO;
 
     @Override
     public ResumoMensalModel process(ResumoMensalDTO item) throws Exception {
@@ -44,7 +45,7 @@ public class ResumoMensalProcessor implements ItemProcessor<ResumoMensalDTO, Res
 
         var wallet = walletRepository.findByOwnerId(card.getOwnerId());
 
-        BigDecimal saldo = wallet.stream()
+         saldo = wallet.stream()
                 .filter(w -> w.getWalletType().equals(1))
                 .map(WalletModel::getBalance)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
@@ -55,7 +56,7 @@ public class ResumoMensalProcessor implements ItemProcessor<ResumoMensalDTO, Res
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
 
         ResumoMensalModel resumo = acumulado.getOrDefault(cardId, new ResumoMensalModel());
-        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
         resumo.setCardId(cardId);
         resumo.setTransactionDate(LocalDate.parse(item.date(), formatter));
         resumo.setCompetencia(competencia);

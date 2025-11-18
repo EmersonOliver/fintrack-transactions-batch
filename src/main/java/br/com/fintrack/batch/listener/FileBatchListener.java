@@ -6,6 +6,7 @@ import org.springframework.batch.core.ExitStatus;
 import org.springframework.batch.core.StepExecution;
 import org.springframework.batch.core.StepExecutionListener;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.io.FileSystemResource;
 import org.springframework.stereotype.Component;
 
 import java.io.BufferedReader;
@@ -62,7 +63,8 @@ public class FileBatchListener implements StepExecutionListener {
 
     private String verifyFiles() {
         if (dirInputFiles != null) {
-            var searchFiles = new File(dirInputFiles).listFiles();
+            FileSystemResource fileSystemResource = new FileSystemResource(dirInputFiles);
+            var searchFiles = new File(fileSystemResource.getFile().getAbsoluteFile().getName()).listFiles();
             assert searchFiles != null;
             if (searchFiles.length > 0) {
                 files.addAll(Stream.of(searchFiles).filter(f ->
